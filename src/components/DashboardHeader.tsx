@@ -1,14 +1,10 @@
-interface DashboardHeaderProps {
-  lastUpdated: string;
-}
+import { ThemeToggle } from './ThemeToggle'
 
-export function DashboardHeader({ lastUpdated }: DashboardHeaderProps) {
-  const formattedDate = new Date(lastUpdated).toLocaleString();
-
-  return (
-    <header className="dashboard-header">
-      <h1>QA Test Dashboard</h1>
-      <p className="last-updated">Last Updated: {formattedDate}</p>
-    </header>
-  );
+export function DashboardHeader() {
+	return (
+		<header className="dashboard-header">
+			<ThemeToggle />
+			<h1>QA Project Dashboard</h1>
+		</header>
+	)
 }

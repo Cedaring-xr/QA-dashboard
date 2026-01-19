@@ -1,0 +1,118 @@
+{
+  "runs": [
+    {
+      "id": "run-mobile-001",
+      "name": "Mobile App - Sprint 15",
+      "startDate": "2026-01-16T10:00:00Z",
+      "endDate": "2026-01-16T10:15:00Z",
+      "environment": "iOS Simulator",
+      "buildVersion": "v3.2.1",
+      "location": "ci",
+      "passed": true,
+      "suites": [
+        {
+          "id": "suite-mobile-001",
+          "name": "User Authentication",
+          "description": "Mobile login and biometric tests",
+          "totalTests": 18,
+          "passedTests": 16,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "blockedTests": 0,
+          "tests": []
+        },
+        {
+          "id": "suite-mobile-002",
+          "name": "Push Notifications",
+          "description": "Notification delivery and interaction tests",
+          "totalTests": 22,
+          "passedTests": 20,
+          "failedTests": 1,
+          "skippedTests": 1,
+          "blockedTests": 0,
+          "tests": []
+        },
+        {
+          "id": "suite-mobile-003",
+          "name": "Offline Mode",
+          "description": "App functionality without network",
+          "totalTests": 15,
+          "passedTests": 14,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "blockedTests": 1,
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "run-mobile-002",
+      "name": "Mobile App - Sprint 14",
+      "startDate": "2026-01-09T11:00:00Z",
+      "endDate": "2026-01-09T11:08:00Z",
+      "environment": "Android Emulator",
+      "buildVersion": "v3.1.8",
+      "location": "staging",
+      "passed": true,
+      "suites": [
+        {
+          "id": "suite-mobile-004",
+          "name": "User Authentication",
+          "description": "Mobile login and biometric tests",
+          "totalTests": 18,
+          "passedTests": 17,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "blockedTests": 0,
+          "tests": []
+        },
+        {
+          "id": "suite-mobile-005",
+          "name": "Push Notifications",
+          "description": "Notification delivery and interaction tests",
+          "totalTests": 22,
+          "passedTests": 21,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "blockedTests": 0,
+          "tests": []
+        },
+        {
+          "id": "suite-mobile-006",
+          "name": "Offline Mode",
+          "description": "App functionality without network",
+          "totalTests": 15,
+          "passedTests": 13,
+          "failedTests": 1,
+          "skippedTests": 1,
+          "blockedTests": 0,
+          "tests": []
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "totalTests": 192,
+    "passed": 178,
+    "failed": 9,
+    "skipped": 4,
+    "blocked": 1,
+    "passRate": 92.7,
+    "totalRuns": 2,
+    "passedRuns": 2,
+    "runPassRate": 100.0,
+    "byCategory": [
+      { "category": "unit", "count": 48, "passed": 46, "failed": 1, "skipped": 1 },
+      { "category": "component", "count": 42, "passed": 40, "failed": 2, "skipped": 0 },
+      { "category": "api", "count": 28, "passed": 26, "failed": 2, "skipped": 0 },
+      { "category": "integration", "count": 24, "passed": 22, "failed": 1, "skipped": 1 },
+      { "category": "e2e", "count": 18, "passed": 16, "failed": 1, "skipped": 1 },
+      { "category": "accessibility", "count": 14, "passed": 13, "failed": 1, "skipped": 0 },
+      { "category": "performance", "count": 0, "passed": 0, "failed": 0, "skipped": 0 },
+      { "category": "regression", "count": 6, "passed": 6, "failed": 0, "skipped": 0 },
+      { "category": "load", "count": 0, "passed": 0, "failed": 0, "skipped": 0 },
+      { "category": "data-integrity", "count": 0, "passed": 0, "failed": 0, "skipped": 0 }
+    ]
+  },
+  "lastUpdated": "2026-01-17T14:20:00Z"
+}

@@ -2,12 +2,25 @@ export type TestStatus = 'passed' | 'failed' | 'skipped' | 'blocked';
 
 export type TestPriority = 'low' | 'medium' | 'high' | 'critical';
 
+export type TestCategory =
+  | 'unit'
+  | 'api'
+  | 'accessibility'
+  | 'integration'
+  | 'e2e'
+  | 'regression'
+  | 'load'
+  | 'performance'
+  | 'component'
+  | 'data-integrity';
+
 export interface TestCase {
   id: string;
   name: string;
   description: string;
   status: TestStatus;
   priority: TestPriority;
+  category: TestCategory;
   assignee: string;
   createdAt: string;
   updatedAt: string;
@@ -27,6 +40,8 @@ export interface TestSuite {
   blockedTests: number;
 }
 
+export type TestRunLocation = 'staging' | 'ci';
+
 export interface TestRun {
   id: string;
   name: string;
@@ -35,6 +50,22 @@ export interface TestRun {
   suites: TestSuite[];
   environment: string;
   buildVersion: string;
+  location: TestRunLocation;
+  passed: boolean;
+}
+
+export interface CategoryCount {
+  category: TestCategory;
+  count: number;
+  passed?: number;
+  failed?: number;
+  skipped?: number;
+}
+
+export interface CoverageStats {
+  unit: number;
+  component: number;
+  api: number;
 }
 
 export interface DashboardData {
@@ -46,6 +77,18 @@ export interface DashboardData {
     skipped: number;
     blocked: number;
     passRate: number;
+    byCategory: CategoryCount[];
+    totalRuns: number;
+    passedRuns: number;
+    runPassRate: number;
+    coverage?: CoverageStats;
   };
   lastUpdated: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  s3Key: string;
+  localPath?: string;
 }

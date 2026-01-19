@@ -1,48 +1,52 @@
 import { useState, useEffect } from 'react';
 import { DashboardHeader } from './DashboardHeader';
+import { ProjectSelector } from './ProjectSelector';
 import { TestSummary } from './TestSummary';
+import { TestRunsSummary } from './TestRunsSummary';
 import { TestChart } from './TestChart';
-import { fetchTestData, getMockData } from '../services/s3Service';
+import { TestCoverage } from './TestCoverage';
+import { AdditionalNotes } from './AdditionalNotes';
+import { fetchTestData, getMockData, AVAILABLE_PROJECTS } from '../services/s3Service';
 import type { DashboardData } from '../types/testData';
 
 export function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [useMockData, setUseMockData] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState(AVAILABLE_PROJECTS[0].id);
 
   useEffect(() => {
     const loadData = async () => {
-      setLoading(true);
-      setError(null);
+      // Only show loading screen on initial load
+      if (data === null) {
+        setLoading(true);
+      } else {
+        // For subsequent loads, use transition animation
+        setIsTransitioning(true);
+        // Wait for fade-out animation
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
 
       try {
-        if (useMockData) {
-          const mockData = getMockData();
-          setData(mockData);
-        } else {
-          const testData = await fetchTestData();
-          setData(testData);
-        }
+        const testData = await fetchTestData(selectedProjectId);
+        setData(testData);
       } catch (err) {
         console.error('Failed to load test data:', err);
-        setError('Failed to load test data. Using mock data instead.');
-        const mockData = getMockData();
+        const mockData = getMockData(selectedProjectId);
         setData(mockData);
       } finally {
         setLoading(false);
+        // Wait a bit before fading in
+        await new Promise(resolve => setTimeout(resolve, 50));
+        setIsTransitioning(false);
       }
     };
 
     loadData();
-  }, [useMockData]);
+  }, [selectedProjectId]);
 
-  if (loading) {
+  if (loading && data === null) {
     return <div className="loading">Loading test data...</div>;
-  }
-
-  if (error && !data) {
-    return <div className="error">Error: {error}</div>;
   }
 
   if (!data) {
@@ -51,23 +55,22 @@ export function Dashboard() {
 
   return (
     <div className="dashboard">
-      <DashboardHeader lastUpdated={data.lastUpdated} />
+      <DashboardHeader />
 
-      <div className="data-source-toggle">
-        <label>
-          <input
-            type="checkbox"
-            checked={useMockData}
-            onChange={(e) => setUseMockData(e.target.checked)}
-          />
-          Use Mock Data (for development)
-        </label>
+      <ProjectSelector
+        projects={AVAILABLE_PROJECTS}
+        selectedProjectId={selectedProjectId}
+        onProjectChange={setSelectedProjectId}
+        lastUpdated={data.lastUpdated}
+      />
+
+      <div className={`dashboard-content ${isTransitioning ? 'fade-out' : 'fade-in'}`}>
+        <TestRunsSummary data={data} />
+        <TestCoverage data={data} />
+        <TestSummary data={data} />
+        <TestChart data={data} />
+        <AdditionalNotes projectId={selectedProjectId} />
       </div>
-
-      {error && <div className="warning">{error}</div>}
-
-      <TestSummary data={data} />
-      <TestChart data={data} />
     </div>
   );
 }
