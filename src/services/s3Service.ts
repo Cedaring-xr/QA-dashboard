@@ -1,28 +1,16 @@
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import type { DashboardData, Project } from '../types/testData';
-
-const REGION = import.meta.env.VITE_AWS_REGION || 'us-east-1';
-const BUCKET_NAME = import.meta.env.VITE_S3_BUCKET_NAME || '';
-
-const s3Client = new S3Client({
-  region: REGION,
-  credentials: {
-    accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || '',
-  },
-});
 
 export const AVAILABLE_PROJECTS: Project[] = [
   {
     id: 'web-app',
     name: 'Project 1',
-    s3Key: 'test-data.json',
+    s3Url: 'https://mray-dev-resources.s3.us-east-2.amazonaws.com/QA_Dashboard/sample-data.json',
     localPath: '/sample-data.json',
   },
   {
     id: 'mobile-app',
     name: 'Project 2',
-    s3Key: 'test-data-mobile.json',
+    s3Url: 'https://mray-dev-resources.s3.us-east-2.amazonaws.com/QA_Dashboard/sample-data-mobile.json',
     localPath: '/sample-data-mobile.json',
   },
 ];
@@ -34,38 +22,29 @@ export async function fetchTestData(projectId: string): Promise<DashboardData> {
     throw new Error(`Project not found: ${projectId}`);
   }
 
-  // In development, try to load from local JSON files first
-  if (project.localPath && (!BUCKET_NAME || import.meta.env.DEV)) {
+  // In development, try to load from local JSON files first if available
+  if (project.localPath && import.meta.env.DEV) {
     try {
       const response = await fetch(project.localPath);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch local data: ${response.statusText}`);
+      if (response.ok) {
+        const data: DashboardData = await response.json();
+        return data;
       }
-      const data: DashboardData = await response.json();
-      return data;
     } catch (error) {
-      console.error('Error fetching local test data:', error);
-      // Fall through to S3 or throw error
+      console.warn('Local data not available, falling back to S3:', error);
     }
   }
 
-  // Try S3 if configured
-  if (BUCKET_NAME) {
+  // Fetch from public S3 URL
+  if (project.s3Url) {
     try {
-      const command = new GetObjectCommand({
-        Bucket: BUCKET_NAME,
-        Key: project.s3Key,
-      });
+      const response = await fetch(project.s3Url);
 
-      const response = await s3Client.send(command);
-
-      if (!response.Body) {
-        throw new Error('No data received from S3');
+      if (!response.ok) {
+        throw new Error(`Failed to fetch from S3: ${response.statusText}`);
       }
 
-      const bodyContents = await response.Body.transformToString();
-      const data: DashboardData = JSON.parse(bodyContents);
-
+      const data: DashboardData = await response.json();
       return data;
     } catch (error) {
       console.error('Error fetching test data from S3:', error);
@@ -73,7 +52,7 @@ export async function fetchTestData(projectId: string): Promise<DashboardData> {
     }
   }
 
-  throw new Error('No data source configured');
+  throw new Error('No data source configured for this project');
 }
 
 const MOCK_DATA_WEB: DashboardData = {

@@ -89,6 +89,6 @@ export interface DashboardData {
 export interface Project {
   id: string;
   name: string;
-  s3Key: string;
+  s3Url: string;
   localPath?: string;
 }
