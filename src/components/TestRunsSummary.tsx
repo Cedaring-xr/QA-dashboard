@@ -9,6 +9,7 @@ export function TestRunsSummary({ data }: TestRunsSummaryProps) {
 
   const stagingRuns = runs.filter((run) => run.location === 'staging').length;
   const ciRuns = runs.filter((run) => run.location === 'ci').length;
+  const localRuns = runs.filter((run) => run.location === 'local').length;
 
   const formatRunTime = (startDate: string, endDate?: string) => {
     if (!endDate) return 'N/A';
@@ -42,6 +43,10 @@ export function TestRunsSummary({ data }: TestRunsSummaryProps) {
           <h3>CI Build Runs</h3>
           <p className="runs-stat-value">{ciRuns}</p>
         </div>
+        <div className="runs-stat-card">
+          <h3>Local Runs</h3>
+          <p className="runs-stat-value">{localRuns}</p>
+        </div>
       </div>
 
       <div className="runs-list">
@@ -63,7 +68,11 @@ export function TestRunsSummary({ data }: TestRunsSummaryProps) {
                 <td>{new Date(run.startDate).toLocaleDateString()}</td>
                 <td>
                   <span className={`location-badge location-${run.location}`}>
-                    {run.location === 'staging' ? 'Staging URL' : 'CI Build'}
+                    {run.location === 'staging'
+                      ? 'Staging URL'
+                      : run.location === 'ci'
+                      ? 'CI Build'
+                      : 'Local'}
                   </span>
                 </td>
                 <td>{formatRunTime(run.startDate, run.endDate)}</td>

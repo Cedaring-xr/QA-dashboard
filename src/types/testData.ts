@@ -40,7 +40,7 @@ export interface TestSuite {
   blockedTests: number;
 }
 
-export type TestRunLocation = 'staging' | 'ci';
+export type TestRunLocation = 'staging' | 'ci' | 'local';
 
 export interface TestRun {
   id: string;

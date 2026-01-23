@@ -14,6 +14,7 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(AVAILABLE_PROJECTS[0].id);
+  const [usingMockData, setUsingMockData] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -30,10 +31,12 @@ export function Dashboard() {
       try {
         const testData = await fetchTestData(selectedProjectId);
         setData(testData);
+        setUsingMockData(false);
       } catch (err) {
         console.error('Failed to load test data:', err);
         const mockData = getMockData(selectedProjectId);
         setData(mockData);
+        setUsingMockData(true);
       } finally {
         setLoading(false);
         // Wait a bit before fading in
@@ -56,6 +59,12 @@ export function Dashboard() {
   return (
     <div className="dashboard">
       <DashboardHeader />
+
+      {usingMockData && (
+        <div className="alert-notification">
+          Failed to load data from S3. Displaying mock data instead.
+        </div>
+      )}
 
       <ProjectSelector
         projects={AVAILABLE_PROJECTS}
